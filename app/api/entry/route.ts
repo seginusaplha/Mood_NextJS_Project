@@ -1,4 +1,5 @@
 import { update } from '@/util/actions'
+import { analyzeEntry } from '@/util/ai'
 import { getUserFromClerkID } from '@/util/auth'
 import { prisma } from '@/util/db'
 import { NextResponse } from 'next/server'
@@ -6,6 +7,7 @@ import { NextResponse } from 'next/server'
 export const POST = async (request: Request) => {
   const data = await request.json()
   const user = await getUserFromClerkID()
+  const analysis = await analyzeEntry(data.content)
   const entry = await prisma.journalEntry.create({
     data: {
       content: data.content,
@@ -16,12 +18,7 @@ export const POST = async (request: Request) => {
       },
       analysis: {
         create: {
-          mood: 'Neutral',
-          subject: 'None',
-          negative: false,
-          summary: 'None',
-          sentimentScore: 0,
-          color: '#0101fe',
+          ...analysis,
           userId: user.id,
         },
       },
