@@ -32,7 +32,9 @@ export const PATCH = async (request: Request, { params }) => {
         userId: user.id,
       },
     },
-    data: updates,
+    data: {
+      content: updates.content,
+    },
   })
 
   const analysis = await analyzeEntry(entry)
